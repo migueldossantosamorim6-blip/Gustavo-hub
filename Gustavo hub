@@ -1,0 +1,180 @@
+-- =========================
+-- LOADER / UI
+-- =========================
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Hub | Teste",
+   LoadingTitle = "Carregando...",
+   LoadingSubtitle = "by Gustavo",
+   ConfigurationSaving = {
+      Enabled = false
+   }
+})
+
+-- =========================
+-- SERVICES
+-- =========================
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoid = char:WaitForChild("Humanoid")
+local root = char:WaitForChild("HumanoidRootPart")
+
+-- =========================
+-- ABA PRINCIPAL
+-- =========================
+local MainTab = Window:CreateTab("🏠 Principal")
+
+MainTab:CreateSlider({
+   Name = "Speed Hack",
+   Range = {16, 200},
+   Increment = 1,
+   CurrentValue = 16,
+   Callback = function(v)
+      humanoid.WalkSpeed = v
+   end
+})
+
+-- =========================
+-- FLY 360°
+-- =========================
+local FlyTab = Window:CreateTab("🕊️ Fly")
+
+local flying = false
+local flySpeed = 60
+
+local bv = Instance.new("BodyVelocity")
+bv.MaxForce = Vector3.new(1e9,1e9,1e9)
+bv.Velocity = Vector3.zero
+
+local bg = Instance.new("BodyGyro")
+bg.MaxTorque = Vector3.new(1e9,1e9,1e9)
+bg.P = 9e4
+
+FlyTab:CreateToggle({
+   Name = "Ativar Fly",
+   CurrentValue = false,
+   Callback = function(v)
+      flying = v
+      if v then
+         bv.Parent = root
+         bg.Parent = root
+         humanoid.PlatformStand = true
+      else
+         bv.Parent = nil
+         bg.Parent = nil
+         humanoid.PlatformStand = false
+      end
+   end
+})
+
+FlyTab:CreateButton({
+   Name = "➕ Aumentar Velocidade",
+   Callback = function()
+      flySpeed = flySpeed + 10
+   end
+})
+
+FlyTab:CreateButton({
+   Name = "➖ Diminuir Velocidade",
+   Callback = function()
+      flySpeed = math.max(10, flySpeed - 10)
+   end
+})
+
+RunService.RenderStepped:Connect(function()
+   if not flying then return end
+
+   local move = humanoid.MoveDirection
+
+   if move.Magnitude > 0 then
+      local camCF = camera.CFrame
+      local forward = camCF.LookVector
+      local right = camCF.RightVector
+
+      local frente = move:Dot(forward)
+      local lado = move:Dot(right)
+
+      local flyDir = (forward * frente + right * lado) * flySpeed
+      bv.Velocity = flyDir
+   else
+      bv.Velocity = Vector3.zero
+   end
+
+   bg.CFrame = CFrame.new(root.Position, root.Position + camera.CFrame.LookVector)
+end)
+
+-- =========================
+-- TELEPORTES
+-- =========================
+local TpTab = Window:CreateTab("📍 Teleportes")
+
+local function Teleport(cf)
+   root.CFrame = cf
+end
+
+TpTab:CreateButton({
+   Name = "Loja de Armas",
+   Callback = function()
+      Teleport(CFrame.new(
+         165.153458, 4.00000238, 122.051018,
+         0.0193128996, 0, 0.999813497,
+         0, 1, 0,
+         -0.999813497, 0, 0.0193128996
+      ))
+   end
+})
+
+TpTab:CreateButton({
+   Name = "Loja de Fumaça",
+   Callback = function()
+      Teleport(CFrame.new(
+         418.80246, 4.5, 111.972672,
+         0.0361269452, 0, -0.99934721,
+         0, 1, 0,
+         0.99934721, 0, 0.0361269452
+      ))
+   end
+})
+
+TpTab:CreateButton({
+   Name = "Praça",
+   Callback = function()
+      Teleport(CFrame.new(
+         282.633331, 4.5, 37.3856392,
+         0.0523473173, 0, 0.998628914,
+         0, 1, 0,
+         -0.998628914, 0, 0.0523473173
+      ))
+   end
+})
+
+-- =========================
+-- FARM ENTREGA
+-- =========================
+local FarmTab = Window:CreateTab("🌾 Farms")
+
+local function AtivarPrompt()
+   for _,v in pairs(workspace:GetDescendants()) do
+      if v:IsA("ProximityPrompt") then
+         fireproximityprompt(v)
+      end
+   end
+end
+
+FarmTab:CreateButton({
+   Name = "Farm Entrega (A → B)",
+   Callback = function()
+      Teleport(CFrame.new(-39.4150505, 20.5, 113.095787))
+      task.wait(0.5)
+      AtivarPrompt()
+      task.wait(1)
+      Teleport(CFrame.new(708.863831, 20.6282177, 129.345306))
+      task.wait(0.5)
+      AtivarPrompt()
+   end
+})
